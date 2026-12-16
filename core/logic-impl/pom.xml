@@ -20,6 +20,12 @@
             <artifactId>model-impl</artifactId>
         </dependency>
 
+        <!---spring context-->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
+
         <!-- the logic API (model API is inherited from core) -->
         <dependency>
             <groupId>patmal.workshops</groupId>
