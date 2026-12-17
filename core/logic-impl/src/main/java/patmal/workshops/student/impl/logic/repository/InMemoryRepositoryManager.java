@@ -1,17 +1,18 @@
 package patmal.workshops.student.impl.logic.repository;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.springframework.stereotype.Repository;
 
 import patmal.workshops.api.model.Student;
 import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Team;
 import patmal.workshops.api.model.Workshop;
 
-
+@Repository
 public class InMemoryRepositoryManager implements RepositoryManager {
     
        // LinkedHashMap keeps the creation order (needed for the JSON exports)

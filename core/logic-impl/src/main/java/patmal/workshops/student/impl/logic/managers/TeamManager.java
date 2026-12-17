@@ -14,11 +14,16 @@ import patmal.workshops.student.impl.logic.validation.ValidationUtils;
 import patmal.workshops.student.impl.model.StudentImpl;
 import patmal.workshops.student.impl.model.TeamImpl;
 
+import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Autowired;
+
+@Component 
 public class TeamManager {
     private final RepositoryManager repositoryManager;
 
     private static final Logger LOG = LogManager.getLogger(TeamManager.class);
 
+    @Autowired 
     public TeamManager(RepositoryManager repositoryManager) {
         this.repositoryManager = repositoryManager;
     }

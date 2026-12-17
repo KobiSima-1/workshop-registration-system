@@ -5,6 +5,8 @@ import patmal.workshops.student.impl.logic.repository.RepositoryManager;
 import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Student;
@@ -12,12 +14,13 @@ import patmal.workshops.api.model.Team;
 import patmal.workshops.student.impl.model.InstructorImpl;
 import patmal.workshops.student.impl.logic.validation.ValidationUtils;
 
-
+@Component 
 public class InstructorManager {
 
     private final RepositoryManager repositoryManager;
     private static final Logger LOG = LogManager.getLogger(InstructorManager.class);
 
+    @Autowired 
     public InstructorManager(RepositoryManager repositoryManager) {
         this.repositoryManager = repositoryManager;
     }

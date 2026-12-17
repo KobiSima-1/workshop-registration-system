@@ -10,13 +10,17 @@ import patmal.workshops.api.model.Student;
 import patmal.workshops.student.impl.model.StudentImpl;
 import patmal.workshops.student.impl.logic.validation.ValidationUtils;
 
+import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Autowired;
 
+@Component 
 public class StudentManager {
 
     private final RepositoryManager repositoryManager;
   
     private static final Logger LOG = LogManager.getLogger(StudentManager.class);
 
+    @Autowired 
     public StudentManager(RepositoryManager repositoryManager) {
         this.repositoryManager = repositoryManager;
     }

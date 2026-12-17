@@ -16,6 +16,11 @@ import patmal.workshops.student.impl.logic.managers.CsvStudentImporter;
 import java.io.File;
 import java.util.List;
 
+import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Autowired;
+
+
+@Component
 public class WorkshopSystemImpl implements WorkshopSystem {
 
 
@@ -26,8 +31,7 @@ public class WorkshopSystemImpl implements WorkshopSystem {
     private final JsonExporter jsonExporter;
     private final CsvStudentImporter csvImporter;
 
-
-
+    @Autowired 
    public WorkshopSystemImpl(
         StudentManager studentManager,
         InstructorManager instructorManager,

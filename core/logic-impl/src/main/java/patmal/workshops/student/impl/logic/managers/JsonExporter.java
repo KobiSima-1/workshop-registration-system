@@ -5,6 +5,9 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
 import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Person;
 import patmal.workshops.api.model.Student;
@@ -23,6 +26,7 @@ import java.util.List;
  * Every export is a tree that only goes "down" from its starting point, so there are no cycles:
  * inside a team the students are written with their own details only, never with their team again.
  */
+@Component 
 public class JsonExporter {
 
     private static final Logger LOG = LogManager.getLogger(JsonExporter.class);
@@ -30,6 +34,7 @@ public class JsonExporter {
     private final ObjectMapper mapper = new ObjectMapper();
     private final RepositoryManager repositoryManager;
 
+    @Autowired 
     public JsonExporter(RepositoryManager repositoryManager) {
         this.repositoryManager = repositoryManager;
     }

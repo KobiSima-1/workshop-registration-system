@@ -5,6 +5,9 @@ import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
 import patmal.workshops.api.model.Student;
 import patmal.workshops.student.impl.logic.validation.ValidationUtils;
 
@@ -22,6 +25,7 @@ import java.util.List;
  * Bonus: reads students (id,name,email) from a UTF-8 CSV file with commons-csv.
  * Every line goes through createStudent, so the same rules apply; the import stops at the first rejected line.
  */
+@Component 
 public class CsvStudentImporter {
 
     private static final Logger LOG = LogManager.getLogger(CsvStudentImporter.class);
@@ -36,6 +40,7 @@ public class CsvStudentImporter {
 
     private final StudentManager studentManager;
 
+    @Autowired 
     public CsvStudentImporter(StudentManager studentManager) {
         this.studentManager = studentManager;
     }
