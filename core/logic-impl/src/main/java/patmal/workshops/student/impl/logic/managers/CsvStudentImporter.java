@@ -1,12 +1,12 @@
-package patmal.workshops.student.impl.logic;
+package patmal.workshops.student.impl.logic.managers;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import patmal.workshops.api.logic.WorkshopSystem;
 import patmal.workshops.api.model.Student;
+import patmal.workshops.student.impl.logic.validation.ValidationUtils;
 
 import java.io.File;
 import java.io.IOException;
@@ -22,7 +22,7 @@ import java.util.List;
  * Bonus: reads students (id,name,email) from a UTF-8 CSV file with commons-csv.
  * Every line goes through createStudent, so the same rules apply; the import stops at the first rejected line.
  */
-class CsvStudentImporter {
+public class CsvStudentImporter {
 
     private static final Logger LOG = LogManager.getLogger(CsvStudentImporter.class);
     private static final List<String> HEADER = List.of("id", "name", "email");
@@ -34,15 +34,15 @@ class CsvStudentImporter {
             .setIgnoreEmptyLines(true)
             .get();
 
-    private final WorkshopSystem system;
+    private final StudentManager studentManager;
 
-    CsvStudentImporter(WorkshopSystem system) {
-        this.system = system;
+    public CsvStudentImporter(StudentManager studentManager) {
+        this.studentManager = studentManager;
     }
 
-    List<Student> importStudents(File source) {
+    public List<Student> importStudents(File source) {
         if (source == null) {
-            throw reject("Source file cannot be null");
+            throw ValidationUtils.reject("Source file cannot be null");
         }
         List<Student> imported = new ArrayList<>();
         try (Reader reader = Files.newBufferedReader(source.toPath(), StandardCharsets.UTF_8)) {
@@ -51,21 +51,21 @@ class CsvStudentImporter {
                 parser = FORMAT.parse(reader);
             } catch (IllegalArgumentException e) {
                 // for example: a duplicate or an empty column name in the header
-                throw reject("Wrong header in " + source + ": " + e.getMessage());
+                throw ValidationUtils.reject("Wrong header in " + source + ": " + e.getMessage());
             }
             if (!HEADER.equals(parser.getHeaderNames())) {
-                throw reject("Missing or wrong header in " + source + ", expected " + HEADER
+                throw ValidationUtils.reject("Missing or wrong header in " + source + ", expected " + HEADER
                         + " but found " + parser.getHeaderNames());
             }
             Iterator<CSVRecord> records = parser.iterator();
             while (hasNext(records, source)) {
                 CSVRecord record = records.next();
                 if (record.size() != HEADER.size()) {
-                    throw reject("Line " + record.getRecordNumber() + " in " + source + " has "
+                    throw ValidationUtils.reject("Line " + record.getRecordNumber() + " in " + source + " has "
                             + record.size() + " values instead of " + HEADER.size());
                 }
                 // the same rules as createStudent (it throws IllegalArgumentException and logs the rejection)
-                imported.add(system.createStudent(record.get(0), record.get(1), record.get(2)));
+                imported.add(studentManager.createStudent(record.get(0), record.get(1), record.get(2)));
             }
         } catch (IOException e) {
             LOG.warn("Rejected: cannot read CSV file {}: {}", source, e.getMessage());
@@ -79,12 +79,8 @@ class CsvStudentImporter {
         try {
             return records.hasNext();
         } catch (UncheckedIOException | IllegalStateException e) {
-            throw reject("Malformed line in " + source + ": " + e.getMessage());
+            throw ValidationUtils.reject("Malformed line in " + source + ": " + e.getMessage());
         }
     }
 
-    private static IllegalArgumentException reject(String message) {
-        LOG.warn("Rejected: {}", message);
-        return new IllegalArgumentException(message);
-    }
 }

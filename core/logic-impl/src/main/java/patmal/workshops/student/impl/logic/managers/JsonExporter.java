@@ -1,4 +1,4 @@
-package patmal.workshops.student.impl.logic;
+package patmal.workshops.student.impl.logic.managers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -10,6 +10,8 @@ import patmal.workshops.api.model.Person;
 import patmal.workshops.api.model.Student;
 import patmal.workshops.api.model.Team;
 import patmal.workshops.api.model.Workshop;
+import patmal.workshops.student.impl.logic.repository.RepositoryManager;
+import patmal.workshops.student.impl.logic.validation.ValidationUtils;
 
 import java.io.File;
 import java.io.IOException;
@@ -21,16 +23,23 @@ import java.util.List;
  * Every export is a tree that only goes "down" from its starting point, so there are no cycles:
  * inside a team the students are written with their own details only, never with their team again.
  */
-class JsonExporter {
+public class JsonExporter {
 
     private static final Logger LOG = LogManager.getLogger(JsonExporter.class);
 
     private final ObjectMapper mapper = new ObjectMapper();
+    private final RepositoryManager repositoryManager;
+
+    public JsonExporter(RepositoryManager repositoryManager) {
+        this.repositoryManager = repositoryManager;
+    }
 
     // ---------- the three exports ----------
 
     /** instructor -> workshops -> teams -> student details */
-    void exportInstructors(List<Instructor> instructors, List<Team> allTeams, File target) {
+    public void exportInstructors(File target) {
+        List<Instructor> instructors = repositoryManager.getInstructors();
+        List<Team> allTeams = repositoryManager.getTeams();
         ArrayNode root = mapper.createArrayNode();
         for (Instructor instructor : instructors) {
             ObjectNode instructorNode = personDetails(instructor);
@@ -54,7 +63,9 @@ class JsonExporter {
     }
 
     /** student -> team (with student ids) -> workshop -> instructor */
-    void exportStudents(List<Student> students, List<Team> allTeams, File target) {
+    public void exportStudents(File target) {
+        List<Student> students = repositoryManager.getStudents();
+        List<Team> allTeams = repositoryManager.getTeams();
         ArrayNode root = mapper.createArrayNode();
         for (Student student : students) {
             ObjectNode studentNode = personDetails(student);
@@ -77,7 +88,8 @@ class JsonExporter {
     }
 
     /** team -> student details, workshop -> instructor */
-    void exportTeams(List<Team> teams, File target) {
+    public void exportTeams(File target) {
+        List<Team> teams = repositoryManager.getTeams();
         ArrayNode root = mapper.createArrayNode();
         for (Team team : teams) {
             ObjectNode teamNode = root.addObject();
@@ -140,7 +152,7 @@ class JsonExporter {
     /** Writes the array in UTF-8 (Jackson's default for files); overwrites an existing file. */
     private void write(ArrayNode root, File target) {
         if (target == null) {
-            throw new IllegalArgumentException("Target file cannot be null");
+            throw ValidationUtils.reject("Target file cannot be null");
         }
         try {
             mapper.writerWithDefaultPrettyPrinter().writeValue(target, root);
