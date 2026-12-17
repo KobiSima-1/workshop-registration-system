@@ -68,10 +68,11 @@ public class Main {
             // Create teams
             system.createTeam("Alpha", java,
                     List.of(students.get(0).getId(),
-                            students.get(1).getId()));
+                            students.get(1).getId(),
+                            students.get(2).getId() ));
 
             system.createTeam("Beta", web,
-                    List.of(students.get(2).getId()));
+                    List.of(students.get(3).getId()));
 
             LOG.info("{} students are free",
                     system.getFreeStudents().size());

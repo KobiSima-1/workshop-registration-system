@@ -40,8 +40,11 @@
         <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
         <exec-maven-plugin.version>3.7.0</exec-maven-plugin.version>
 
-        <!-- bonus 8.2: run "mvn clean install -DskipTester=true" to skip the tester run -->
+        <!-- Run the workshop tester during the verify phase by default -->
         <skipTester>false</skipTester>
+
+        <!-- bonus 8.3: Jakarta Annotations for Spring bean lifecycle callbacks (@PreDestroy) -->
+        <jakarta.annotation.version>2.1.1</jakarta.annotation.version>
     </properties>
 
     <dependencyManagement>
@@ -110,6 +113,12 @@
                 <groupId>patmal.workshops.student.impl</groupId>
                 <artifactId>logic-impl</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>jakarta.annotation</groupId>
+                <artifactId>jakarta.annotation-api</artifactId>
+                <version>${jakarta.annotation.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

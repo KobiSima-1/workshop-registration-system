@@ -12,10 +12,16 @@ import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Team;
 import patmal.workshops.api.model.Workshop;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import jakarta.annotation.PreDestroy;
+
 @Repository
 public class InMemoryRepositoryManager implements RepositoryManager {
-    
-       // LinkedHashMap keeps the creation order (needed for the JSON exports)
+
+    private static final Logger LOG = LogManager.getLogger(InMemoryRepositoryManager.class);
+
+    // LinkedHashMap keeps the creation order (needed for the JSON exports)
     private final Map<String, Student> students;
     private final Map<Integer, Workshop> workshops;
     private final Map<String, Instructor> instructors;
@@ -30,6 +36,13 @@ public class InMemoryRepositoryManager implements RepositoryManager {
         teams = new LinkedHashMap<>();
         nextWorkshopId = 1;
         nextTeamId = 1;
+    }
+
+    // Shutdown hook to log the repository state when the application is shutting down
+    @PreDestroy
+    public void onShutdown() {
+        LOG.info("Shutting down repository - Students: {}, Teams: {}, Workshops: {}",
+                students.size(), teams.size(), workshops.size());
     }
 
     // Student repository methods
